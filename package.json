@@ -22,7 +22,8 @@
     "preview": "qwik build preview && vite preview --open",
     "start": "vite --open --mode ssr",
     "qwik": "qwik",
-    "tauri": "tauri"
+    "tauri": "tauri",
+    "tauri:preview": "tauri build && open src-tauri/target/release/bundle/macos/tauri-project.app"
   },
   "devDependencies": {
     "@builder.io/qwik": "^1.17.1",
