@@ -24,6 +24,7 @@
     "qwik": "qwik",
     "tauri": "tauri",
     "tauri:preview": "tauri build && open src-tauri/target/release/bundle/macos/tauri-project.app"
+  
   },
   "devDependencies": {
     "@builder.io/qwik": "^1.17.1",
@@ -41,5 +42,9 @@
     "undici": "*",
     "vite": "7.1.11",
     "vite-tsconfig-paths": "^4.2.1"
+  },
+  "dependencies": {
+    "@tauri-apps/api": "^2.9.0",
+    "@tauri-apps/plugin-geolocation": "^2.3.2"
   }
 }

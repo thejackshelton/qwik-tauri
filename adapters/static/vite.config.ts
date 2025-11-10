@@ -11,9 +11,9 @@ export default extendConfig(baseConfig, () => {
       },
     },
     plugins: [
-      staticAdapter({
-        origin: "https://yoursite.qwik.dev",
-      }),
+      // staticAdapter({
+      //   origin: "tauri://localhost",
+      // }),
     ],
   };
 });
