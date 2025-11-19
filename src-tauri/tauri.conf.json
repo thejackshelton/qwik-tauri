@@ -33,6 +33,9 @@
       "icons/icon.icns",
       "icons/icon.ico"
     ],
+     "iOS": {
+      "infoPlist": "./gen/apple/app_iOS/Info.plist"
+    },
     "macOS": {
       "infoPlist": "Info.plist"
     }

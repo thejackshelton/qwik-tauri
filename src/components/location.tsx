@@ -1,64 +1,125 @@
-// src/components/Location.tsx (assuming Qwik structure)
-
 import { component$, useStore, $ } from "@builder.io/qwik";
-import { getCurrentPosition } from "@tauri-apps/plugin-geolocation";
+import {
+    checkPermissions,
+    requestPermissions,
+    getCurrentPosition
+} from "@tauri-apps/plugin-geolocation";
+import "./location.css";
 
 export const Location = component$(() => {
     const state = useStore({
-        location: 'No location data yet.'
+        latitude: null as number | null,
+        longitude: null as number | null,
+        status: 'No location data yet.',
+        isError: false,
+        errorDetails: ''
     });
 
-	const fetchLocation = $(async () => {
-        state.location = 'Fetching location...';
+    const fetchLocation = $(async () => {
+        state.status = 'Fetching location...';
+        state.isError = false;
+
         const handlePositionSuccess = (position: GeolocationPosition | { coords: { latitude: number, longitude: number } }) => {
             const { latitude, longitude } = position.coords;
-            state.location = `Latitude: ${latitude}, Longitude: ${longitude}`;
-            console.log(`Location found: Latitude: ${latitude}, Longitude: ${longitude}`);
+            state.latitude = latitude;
+            state.longitude = longitude;
+            state.status = 'Location found!';
+            state.isError = false;
         };
 
         const handlePositionError = async (error: any, source: string) => {
+            const errorMessage = error.message || String(error);
             console.warn(`${source} geolocation failed`, error.message || String(error));
-            state.location = `Error from ${source}: ${error.message || String(error)}. Trying Tauri fallback...`;
-            
-            // --- Fallback to Tauri Plugin ---
-            try {
-                const tauriPosition = await getCurrentPosition({
-                    enableHighAccuracy: true,
-                    timeout: 10000,
-                    maximumAge: 0
-                });
-                handlePositionSuccess(tauriPosition); // Use the success handler for Tauri result
-            } catch (tauriError) {
-                console.error("Tauri fallback also failed:", tauriError);
-                state.location = `Both methods failed. Error: ${tauriError instanceof Error ? tauriError.message : String(tauriError)}`;
-            }
+            state.errorDetails = errorMessage;
+            state.status = `Error from ${source}. Check details below. ${state.errorDetails}`;
+            state.isError = true;
+            state.latitude = null;
+            state.longitude = null;
         };
 
-        // --- Main Logic: Try Browser API First ---
-        if (typeof navigator !== 'undefined' && navigator.geolocation) {
-            navigator.geolocation.getCurrentPosition(
-                handlePositionSuccess,
-                (error) => handlePositionError(error, 'Browser'),
-                {
+        try {
+            let permissions = await checkPermissions()
+            if (
+                permissions.location === 'prompt'
+                || permissions.location === 'prompt-with-rationale'
+            ) {
+                permissions = await requestPermissions(['location'])
+            }
+
+            if (permissions.location === 'granted') {
+                const tauriPosition = await getCurrentPosition({
                     enableHighAccuracy: true,
-                    timeout: 5000, // Shorter timeout for browser attempt
+                    timeout: 5000,
                     maximumAge: 0
-                }
-            );
-        } else {
-            // If the browser API is explicitly unavailable (rare in modern browsers)
-            // Call the error handler which triggers the Tauri fallback
-            await handlePositionError(new Error("Browser Geolocation API not available"), 'Browser Check');
+                });
+                handlePositionSuccess(tauriPosition);
+            }
+        } catch (tauriError) {
+            console.error("Tauri failed:", tauriError);
+            console.error("Error details", {
+                message: tauriError instanceof Error ? tauriError.message : String(tauriError),
+                name: tauriError instanceof Error ? tauriError.name : 'Unknown',
+                stack: tauriError instanceof Error ? tauriError.stack : undefined,
+            })
+            if (navigator.geolocation) {
+                navigator.geolocation.getCurrentPosition(
+                    handlePositionSuccess,
+                    (error) => handlePositionError(error, 'Browser'),
+                    { enableHighAccuracy: true, timeout: 5000, maximumAge: 0 }
+                );
+            }
+            else {
+                await handlePositionError(tauriError, 'Tauri Plugin');
+            }
         }
     });
 
     return (
-        <div>
-            <button onClick$={fetchLocation}> Get Location</button> 
-            <button onClick$={() => state.location = 'No location data yet.'}> Clear Location</button>
-            
-            {/* Display the location state */}
-            <p>{state.location}</p>
+        <div class="location-container">
+            <div class="location-header">
+                <h1>Find Your Location</h1>
+                <p>Get your current latitude and longitude</p>
+            </div>
+
+            <div class="location-card">
+                <div class="location-card-content">
+                    <p class={`location-status ${state.isError ? 'error' : ''}`}>
+                        {state.status}
+                    </p>
+
+                    {state.latitude !== null && state.longitude !== null && !state.isError && (
+                        <>
+                            <p class="location-data location-latitude">
+                                Latitude: {state.latitude.toFixed(6)}
+                            </p>
+                            <p class="location-data location-longitude">
+                                Longitude: {state.longitude.toFixed(6)}
+                            </p>
+                        </>
+                    )}
+                </div>
+            </div>
+
+            <div class="button-container">
+                <button
+                    onClick$={fetchLocation}
+                    class="btn btn-primary"
+                >
+                    Get Location
+                </button>
+
+                <button
+                    onClick$={() => {
+                        state.latitude = null;
+                        state.longitude = null;
+                        state.status = 'No location data yet.';
+                        state.isError = false;
+                    }}
+                    class="btn btn-secondary"
+                >
+                    Clear
+                </button>
+            </div>
         </div>
     );
 });

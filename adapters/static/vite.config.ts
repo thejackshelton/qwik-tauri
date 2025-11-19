@@ -11,9 +11,9 @@ export default extendConfig(baseConfig, () => {
       },
     },
     plugins: [
-      // staticAdapter({
-      //   origin: "tauri://localhost",
-      // }),
+      staticAdapter({
+        origin: "tauri://localhost",
+      }),
     ],
   };
 });

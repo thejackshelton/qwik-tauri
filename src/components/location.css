@@ -1,0 +1,127 @@
+/* Location Component Styles */
+
+.location-container {
+  padding: 2rem 1rem;
+  margin-top: 2.5rem;
+  min-height: 100vh;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  font-family:
+    system-ui,
+    -apple-system,
+    sans-serif;
+}
+
+.location-header {
+  text-align: center;
+  margin-bottom: 2rem;
+  color: white;
+}
+
+.location-header h1 {
+  margin: 0 0 0.5rem 0;
+  font-size: 2rem;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+}
+
+.location-header p {
+  margin: 0;
+  font-size: 1rem;
+  opacity: 0.9;
+  font-weight: 300;
+}
+
+.location-card {
+  background: white;
+  border-radius: 12px;
+  padding: 1.5rem;
+  margin-bottom: 1.5rem;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+  min-height: 100px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.location-card-content {
+  text-align: center;
+  width: 100%;
+}
+
+.location-status {
+  margin: 0 0 1rem 0;
+  font-size: 1.1rem;
+  color: #333;
+  font-weight: 500;
+}
+
+.location-status.error {
+  font-weight: 600;
+}
+
+.location-data {
+  margin: 0.5rem 0;
+  font-size: 1.5rem;
+  font-weight: 600;
+}
+
+.button-container {
+  display: flex;
+  gap: 1rem;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+.btn {
+  padding: 0.75rem 2rem;
+  font-size: 1rem;
+  font-weight: 600;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  min-width: 150px;
+}
+
+.btn-primary {
+  background: #667eea;
+  box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+}
+
+.btn-primary:hover {
+  background: #5568d3;
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(102, 126, 234, 0.6);
+}
+
+.btn-secondary {
+  background: #9764c9ff;
+  box-shadow: 0 4px 15px rgba(118, 75, 162, 0.4);
+}
+
+.btn-secondary:hover {
+  background: #653a8a;
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(118, 75, 162, 0.6);
+}
+
+@media (max-width: 480px) {
+  .location-container {
+    padding: 1.5rem 0.75rem;
+  }
+
+  .location-header h1 {
+    font-size: 1.5rem;
+  }
+
+  .location-data {
+    font-size: 1.2rem;
+  }
+
+  .btn {
+    min-width: 120px;
+    padding: 0.6rem 1.5rem;
+    font-size: 0.9rem;
+  }
+}
